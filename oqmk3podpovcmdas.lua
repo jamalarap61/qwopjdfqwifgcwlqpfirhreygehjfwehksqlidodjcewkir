@@ -3457,6 +3457,206 @@ end
                 return SubSection
             end
 
+
+            function Items:AddTiles(TilesConfig)
+                TilesConfig = TilesConfig or {}
+                TilesConfig.Title = TilesConfig.Title or "Target Tile Matrix"
+                TilesConfig.Content = TilesConfig.Content or "Select relative tiles around player"
+                TilesConfig.GridSize = TilesConfig.GridSize or 5
+                TilesConfig.Default = TilesConfig.Default or { ["1_0"] = true }
+                TilesConfig.Callback = TilesConfig.Callback or function() end
+
+                local Selected = {}
+                for k, v in pairs(TilesConfig.Default) do
+                    if v == true then
+                        Selected[k] = true
+                    end
+                end
+
+                local TilesFrame = Instance.new("Frame")
+                table.insert(mySectionData.Items, { Frame = TilesFrame, Title = TilesConfig.Title })
+                TilesFrame.BackgroundColor3 = Color3.fromRGB(20, 28, 40)
+                TilesFrame.BackgroundTransparency = 0.2
+                TilesFrame.BorderSizePixel = 0
+                TilesFrame.Size = UDim2.new(1, 0, 0, 220)
+                TilesFrame.LayoutOrder = CountItem
+                TilesFrame.Name = "TilesMatrix"
+                TilesFrame.Parent = SectionAdd
+
+                local UICornerTiles = Instance.new("UICorner")
+                UICornerTiles.CornerRadius = UDim.new(0, 4)
+                UICornerTiles.Parent = TilesFrame
+
+                local UIStrokeTiles = Instance.new("UIStroke")
+                UIStrokeTiles.Color = Color3.fromRGB(35, 45, 65)
+                UIStrokeTiles.Thickness = 1
+                UIStrokeTiles.Parent = TilesFrame
+
+                local TitleLabel = Instance.new("TextLabel")
+                TitleLabel.Font = Enum.Font.GothamBold
+                TitleLabel.Text = "    " .. TilesConfig.Title
+                TitleLabel.TextSize = 12
+                TitleLabel.TextColor3 = GuiConfig.Color or Color3.fromRGB(0, 180, 255)
+                TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+                TitleLabel.BackgroundTransparency = 1
+                TitleLabel.Size = UDim2.new(1, -10, 0, 20)
+                TitleLabel.Position = UDim2.new(0, 0, 0, 6)
+                TitleLabel.Parent = TilesFrame
+
+                local SubLabel = Instance.new("TextLabel")
+                SubLabel.Font = Enum.Font.Gotham
+                SubLabel.Text = "    " .. TilesConfig.Content
+                SubLabel.TextSize = 10
+                SubLabel.TextColor3 = Color3.fromRGB(150, 160, 180)
+                SubLabel.TextXAlignment = Enum.TextXAlignment.Left
+                SubLabel.BackgroundTransparency = 1
+                SubLabel.Size = UDim2.new(1, -10, 0, 14)
+                SubLabel.Position = UDim2.new(0, 0, 0, 24)
+                SubLabel.Parent = TilesFrame
+
+                local GridHolder = Instance.new("Frame")
+                GridHolder.Size = UDim2.new(0, 160, 0, 160)
+                GridHolder.Position = UDim2.new(0, 10, 0, 44)
+                GridHolder.BackgroundTransparency = 1
+                GridHolder.Parent = TilesFrame
+
+                local GridLayout = Instance.new("UIGridLayout")
+                GridLayout.CellSize = UDim2.new(0, 28, 0, 28)
+                GridLayout.CellPadding = UDim2.new(0, 4, 0, 4)
+                GridLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+                GridLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+                GridLayout.Parent = GridHolder
+
+                local tileButtons = {}
+                local halfGrid = math.floor(TilesConfig.GridSize / 2)
+
+                for dy = -halfGrid, halfGrid do
+                    for dx = -halfGrid, halfGrid do
+                        local key = dx .. "_" .. dy
+                        local btn = Instance.new("TextButton")
+                        btn.Size = UDim2.new(0, 28, 0, 28)
+                        btn.BorderSizePixel = 0
+                        btn.AutoButtonColor = false
+                        btn.Parent = GridHolder
+
+                        local bc = Instance.new("UICorner")
+                        bc.CornerRadius = UDim.new(0, 4)
+                        bc.Parent = btn
+
+                        local bs = Instance.new("UIStroke")
+                        bs.Thickness = 1
+                        bs.Parent = btn
+
+                        if dx == 0 and dy == 0 then
+                            btn.BackgroundColor3 = Color3.fromRGB(25, 35, 50)
+                            btn.Text = "👤"
+                            btn.TextSize = 12
+                            bs.Color = Color3.fromRGB(255, 200, 0)
+                        else
+                            btn.Font = Enum.Font.GothamBold
+                            btn.TextSize = 9
+                            btn.Text = (dx >= 0 and "+" .. dx or dx) .. "\n" .. (dy >= 0 and "+" .. dy or dy)
+
+                            local function updateVisual()
+                                local isActive = Selected[key] == true
+                                btn.BackgroundColor3 = isActive and (GuiConfig.Color or Color3.fromRGB(0, 180, 255)) or Color3.fromRGB(15, 22, 32)
+                                btn.TextColor3 = isActive and Color3.fromRGB(15, 17, 22) or Color3.fromRGB(160, 170, 190)
+                                bs.Color = isActive and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(35, 45, 65)
+                            end
+
+                            updateVisual()
+
+                            btn.MouseButton1Click:Connect(function()
+                                Selected[key] = not Selected[key]
+                                if not Selected[key] then Selected[key] = nil end
+                                updateVisual()
+                                pcall(TilesConfig.Callback, Selected)
+                                if SaveConfigToFile then SaveConfigToFile() end
+                            end)
+
+                            tileButtons[key] = updateVisual
+                        end
+                    end
+                end
+
+                local PresetHolder = Instance.new("Frame")
+                PresetHolder.Size = UDim2.new(1, -185, 0, 160)
+                PresetHolder.Position = UDim2.new(0, 178, 0, 44)
+                PresetHolder.BackgroundTransparency = 1
+                PresetHolder.Parent = TilesFrame
+
+                local PresetLayout = Instance.new("UIListLayout")
+                PresetLayout.Padding = UDim.new(0, 6)
+                PresetLayout.Parent = PresetHolder
+
+                local function addPreset(label, callback)
+                    local pBtn = Instance.new("TextButton")
+                    pBtn.Size = UDim2.new(1, 0, 0, 26)
+                    pBtn.BackgroundColor3 = Color3.fromRGB(15, 22, 32)
+                    pBtn.BorderSizePixel = 0
+                    pBtn.Text = label
+                    pBtn.Font = Enum.Font.GothamMedium
+                    pBtn.TextSize = 11
+                    pBtn.TextColor3 = Color3.fromRGB(220, 225, 235)
+                    pBtn.Parent = PresetHolder
+
+                    local pc = Instance.new("UICorner")
+                    pc.CornerRadius = UDim.new(0, 4)
+                    pc.Parent = pBtn
+
+                    local ps = Instance.new("UIStroke")
+                    ps.Color = Color3.fromRGB(35, 45, 65)
+                    ps.Thickness = 1
+                    ps.Parent = pBtn
+
+                    pBtn.MouseButton1Click:Connect(function()
+                        callback()
+                        for _, updater in pairs(tileButtons) do updater() end
+                        pcall(TilesConfig.Callback, Selected)
+                        if SaveConfigToFile then SaveConfigToFile() end
+                    end)
+                end
+
+                addPreset("Depan (+1 X)", function()
+                    table.clear(Selected)
+                    Selected["1_0"] = true
+                end)
+
+                addPreset("Depan 2 (+1, +2)", function()
+                    table.clear(Selected)
+                    Selected["1_0"] = true
+                    Selected["2_0"] = true
+                end)
+
+                addPreset("Kiri & Kanan (-1, +1)", function()
+                    table.clear(Selected)
+                    Selected["-1_0"] = true
+                    Selected["1_0"] = true
+                end)
+
+                addPreset("Reset / Clear", function()
+                    table.clear(Selected)
+                end)
+
+                CountItem = CountItem + 1
+
+                local TilesFunc = {}
+                function TilesFunc:Get()
+                    return Selected
+                end
+                function TilesFunc:Set(tbl)
+                    Selected = tbl or {}
+                    for _, updater in pairs(tileButtons) do updater() end
+                    pcall(TilesConfig.Callback, Selected)
+                end
+                function TilesFunc:Clear()
+                    table.clear(Selected)
+                    for _, updater in pairs(tileButtons) do updater() end
+                    pcall(TilesConfig.Callback, Selected)
+                end
+                return TilesFunc
+            end
+
             CountSection = CountSection + 1
             return Items
         end
