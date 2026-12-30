@@ -1,4 +1,4 @@
---V47
+--V48
 
 
 local isfolder = isfolder or function() return false end
@@ -1503,29 +1503,36 @@ function ZeroImpact:Window(GuiConfig)
         return math.max(h, 40)
     end
 
+    local pendingScrollUpdates = setmetatable({}, { __mode = "k" })
     local function UpdateScrollFrameSize(scrollFrame)
         if not scrollFrame or not scrollFrame:IsA("ScrollingFrame") then return end
-        local leftCol = scrollFrame:FindFirstChild("LeftCol")
-        local rightCol = scrollFrame:FindFirstChild("RightCol")
-        if leftCol and rightCol then
-            local rightCount = countVisibleSections(rightCol)
-            local lh = calcColHeight(leftCol)
-            leftCol.Visible = (countVisibleSections(leftCol) > 0)
-            rightCol.Visible = (rightCount > 0)
-            local rh = rightCol.Visible and calcColHeight(rightCol) or 0
-            leftCol.Size = UDim2.new(0.5, -5, 0, lh)
-            rightCol.Size = UDim2.new(0.5, -5, 0, rh)
-            scrollFrame.CanvasSize = UDim2.new(0, 0, 0, math.max(lh, rh) + 8)
-            return
-        end
-        local OffsetY = 0
-        for _, child in scrollFrame:GetChildren() do
-            if not child:IsA("UIListLayout") and not child:IsA("UICorner") and child.Visible then
-                local sizeY = child.Size.Y.Offset
-                OffsetY = OffsetY + 3 + sizeY
+        if pendingScrollUpdates[scrollFrame] then return end
+        pendingScrollUpdates[scrollFrame] = true
+        task.defer(function()
+            pendingScrollUpdates[scrollFrame] = nil
+            if not scrollFrame.Parent then return end
+            local leftCol = scrollFrame:FindFirstChild("LeftCol")
+            local rightCol = scrollFrame:FindFirstChild("RightCol")
+            if leftCol and rightCol then
+                local rightCount = countVisibleSections(rightCol)
+                local lh = calcColHeight(leftCol)
+                leftCol.Visible = (countVisibleSections(leftCol) > 0)
+                rightCol.Visible = (rightCount > 0)
+                local rh = rightCol.Visible and calcColHeight(rightCol) or 0
+                leftCol.Size = UDim2.new(0.5, -5, 0, lh)
+                rightCol.Size = UDim2.new(0.5, -5, 0, rh)
+                scrollFrame.CanvasSize = UDim2.new(0, 0, 0, math.max(lh, rh) + 8)
+                return
             end
-        end
-        scrollFrame.CanvasSize = UDim2.new(0, 0, 0, OffsetY)
+            local OffsetY = 0
+            for _, child in scrollFrame:GetChildren() do
+                if not child:IsA("UIListLayout") and not child:IsA("UICorner") and child.Visible then
+                    local sizeY = child.Size.Y.Offset
+                    OffsetY = OffsetY + 3 + sizeY
+                end
+            end
+            scrollFrame.CanvasSize = UDim2.new(0, 0, 0, OffsetY)
+        end)
     end
 
     function Tabs:AddTab(TabConfig)
@@ -1956,9 +1963,6 @@ function ZeroImpact:Window(GuiConfig)
             local function getParentScroll()
                 return (Section.Parent and Section.Parent.Parent and Section.Parent.Parent:IsA("ScrollingFrame")) and Section.Parent.Parent or ScrolLayers
             end
-            Section:GetPropertyChangedSignal("Size"):Connect(function()
-                UpdateScrollFrameSize(getParentScroll())
-            end)
 
             local function runUpdateSizeSection(instant)
                 local parentScroll = getParentScroll()
@@ -1966,7 +1970,10 @@ function ZeroImpact:Window(GuiConfig)
                 if OpenSection or (mySectionData and mySectionData.ForceOpen) then
                     local contentH = getContentHeight()
                     local targetTotal = 44 + contentH
-                    if instant == true then
+                    if math.abs(Section.Size.Y.Offset - targetTotal) <= 1 and math.abs(SectionAdd.Size.Y.Offset - contentH) <= 1 then
+                        return
+                    end
+                    if instant == true or not DropShadowHolder.Visible then
                         if FeatureFrame and FeatureFrame.Parent then FeatureFrame.Rotation = 90 end
                         Section.Size = UDim2.new(1, 0, 0, targetTotal)
                         SectionAdd.Size = UDim2.new(1, -8, 0, contentH)
@@ -1983,7 +1990,10 @@ function ZeroImpact:Window(GuiConfig)
                         activeAddTween:Play()
                     end
                 else
-                    if instant == true then
+                    if math.abs(Section.Size.Y.Offset - 36) <= 1 and SectionAdd.Size.Y.Offset <= 1 then
+                        return
+                    end
+                    if instant == true or not DropShadowHolder.Visible then
                         if FeatureFrame and FeatureFrame.Parent then FeatureFrame.Rotation = 0 end
                         Section.Size = UDim2.new(1, 0, 0, 36)
                         SectionAdd.Size = UDim2.new(1, -8, 0, 0)
@@ -2084,13 +2094,6 @@ function ZeroImpact:Window(GuiConfig)
                     UpdateSizeSection(true)
                 end
             end))
-
-            local layout = ScrolLayers:FindFirstChildOfClass("UIListLayout")
-            if layout then
-                layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-                    ScrolLayers.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 10)
-                end)
-            end
 
             local Items = {}
             local CountItem = 0
