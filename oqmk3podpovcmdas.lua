@@ -1,4 +1,4 @@
---V48
+--V49
 
 
 local isfolder = isfolder or function() return false end
@@ -1504,13 +1504,28 @@ function ZeroImpact:Window(GuiConfig)
     end
 
     local pendingScrollUpdates = setmetatable({}, { __mode = "k" })
+    local deferredHiddenScrolls = setmetatable({}, { __mode = "k" })
     local function UpdateScrollFrameSize(scrollFrame)
         if not scrollFrame or not scrollFrame:IsA("ScrollingFrame") then return end
+        if not scrollFrame.Visible then
+            if not deferredHiddenScrolls[scrollFrame] then
+                deferredHiddenScrolls[scrollFrame] = true
+                local conn
+                conn = scrollFrame:GetPropertyChangedSignal("Visible"):Connect(function()
+                    if scrollFrame.Visible then
+                        if conn then conn:Disconnect() end
+                        deferredHiddenScrolls[scrollFrame] = nil
+                        UpdateScrollFrameSize(scrollFrame)
+                    end
+                end)
+            end
+            return
+        end
         if pendingScrollUpdates[scrollFrame] then return end
         pendingScrollUpdates[scrollFrame] = true
         task.defer(function()
             pendingScrollUpdates[scrollFrame] = nil
-            if not scrollFrame.Parent then return end
+            if not scrollFrame.Parent or not scrollFrame.Visible then return end
             local leftCol = scrollFrame:FindFirstChild("LeftCol")
             local rightCol = scrollFrame:FindFirstChild("RightCol")
             if leftCol and rightCol then
@@ -2012,12 +2027,19 @@ function ZeroImpact:Window(GuiConfig)
                 end
             end
 
+            local instantUpdatePending = false
             local function UpdateSizeSection(instant)
                 if instant then
+                    if instantUpdatePending then return end
+                    instantUpdatePending = true
                     sizeUpdatePending = false
-                    runUpdateSizeSection(true)
+                    task.defer(function()
+                        if not instantUpdatePending then return end
+                        instantUpdatePending = false
+                        runUpdateSizeSection(true)
+                    end)
                 else
-                    if sizeUpdatePending then return end
+                    if sizeUpdatePending or instantUpdatePending then return end
                     sizeUpdatePending = true
                     task.defer(function()
                         if not sizeUpdatePending then return end
@@ -2192,9 +2214,12 @@ function ZeroImpact:Window(GuiConfig)
                     end
                 end
 
-                local function UpdateSize()
+                local paraSizePending = false
+                local function applyParaSize()
                     local contentH = math.max(ParagraphContent.TextBounds.Y, 12)
-                    ParagraphContent.Size = UDim2.new(1, -iconOffset - 12, 0, contentH)
+                    if math.abs(ParagraphContent.Size.Y.Offset - contentH) > 1 then
+                        ParagraphContent.Size = UDim2.new(1, -iconOffset - 12, 0, contentH)
+                    end
                     local totalHeight = contentH + 34
                     if ParagraphButton then
                         ParagraphButton.Position = UDim2.new(0, 10, 0, contentH + 30)
@@ -2208,7 +2233,18 @@ function ZeroImpact:Window(GuiConfig)
                     end
                 end
 
-                UpdateSize()
+                local function UpdateSize()
+                    if paraSizePending then return end
+                    paraSizePending = true
+                    task.defer(function()
+                        paraSizePending = false
+                        if Paragraph.Parent then
+                            applyParaSize()
+                        end
+                    end)
+                end
+
+                applyParaSize()
 
                 ParagraphContent:GetPropertyChangedSignal("TextBounds"):Connect(UpdateSize)
                 ParagraphContent:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
@@ -2218,9 +2254,37 @@ function ZeroImpact:Window(GuiConfig)
                     end
                 end)
 
+                local pendingParaContent = nil
+                local lastAppliedContent = ParagraphContent.Text
+                local flushConn = nil
+
                 function ParagraphFunc:SetContent(content)
                     content = content or "Content"
-                    if ParagraphContent.Text == content then return end
+                    if lastAppliedContent == content then
+                        pendingParaContent = nil
+                        return
+                    end
+                    local parentScroll = getParentScroll()
+                    local tabVisible = (not parentScroll or parentScroll.Visible) and DropShadowHolder.Visible
+                    if not tabVisible then
+                        pendingParaContent = content
+                        if not flushConn and parentScroll then
+                            flushConn = parentScroll:GetPropertyChangedSignal("Visible"):Connect(function()
+                                if parentScroll.Visible and pendingParaContent ~= nil then
+                                    local txt = pendingParaContent
+                                    pendingParaContent = nil
+                                    if lastAppliedContent ~= txt then
+                                        lastAppliedContent = txt
+                                        ParagraphContent.Text = txt
+                                        UpdateSize()
+                                    end
+                                end
+                            end)
+                        end
+                        return
+                    end
+                    pendingParaContent = nil
+                    lastAppliedContent = content
                     ParagraphContent.Text = content
                     UpdateSize()
                 end
