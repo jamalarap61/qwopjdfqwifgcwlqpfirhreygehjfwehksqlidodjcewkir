@@ -1,4 +1,4 @@
---V46
+--V47
 
 
 local isfolder = isfolder or function() return false end
@@ -2197,8 +2197,12 @@ function ZeroImpact:Window(GuiConfig)
                         ParagraphButton.Position = UDim2.new(0, 10, 0, contentH + 30)
                         totalHeight = totalHeight + ParagraphButton.Size.Y.Offset + 6
                     end
-                    Paragraph.Size = UDim2.new(1, 0, 0, totalHeight)
-                    UpdateSizeSection()
+                    if math.abs(Paragraph.Size.Y.Offset - totalHeight) > 1 then
+                        Paragraph.Size = UDim2.new(1, 0, 0, totalHeight)
+                        if OpenSection or (mySectionData and mySectionData.ForceOpen) then
+                            UpdateSizeSection(true)
+                        end
+                    end
                 end
 
                 UpdateSize()
@@ -2213,6 +2217,7 @@ function ZeroImpact:Window(GuiConfig)
 
                 function ParagraphFunc:SetContent(content)
                     content = content or "Content"
+                    if ParagraphContent.Text == content then return end
                     ParagraphContent.Text = content
                     UpdateSize()
                 end
