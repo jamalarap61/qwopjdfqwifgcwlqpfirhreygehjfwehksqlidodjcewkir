@@ -1,4 +1,4 @@
---V45
+--V46
 
 
 local isfolder = isfolder or function() return false end
@@ -251,22 +251,20 @@ local function MakeDraggable(topbarobject, object, GuiConfig)
     local function CustomSize(object, GuiConfig)
         local Dragging, DragInput, DragStart, StartSize
 
-        local minSizeX, minSizeY
-        local defSizeX, defSizeY
-
-        if isMobile then
-            minSizeX, minSizeY = 100, 100
-            defSizeX, defSizeY = 470, 270
-        else
-            minSizeX, minSizeY = 100, 100
-            defSizeX, defSizeY = 640, 400
-        end
+        local minSizeX, minSizeY = 660, 420
+        local defSizeX, defSizeY = 660, 420
 
         local targetSizeX = defSizeX
         local targetSizeY = defSizeY
         if GuiConfig.Size then
             targetSizeX = GuiConfig.Size.X.Offset
             targetSizeY = GuiConfig.Size.Y.Offset
+        end
+        targetSizeX = math.max(targetSizeX, minSizeX)
+        targetSizeY = math.max(targetSizeY, minSizeY)
+        if viewport and viewport.X > 0 and viewport.Y > 0 then
+            targetSizeX = math.min(targetSizeX, math.max(viewport.X - 24, 320))
+            targetSizeY = math.min(targetSizeY, math.max(viewport.Y - 24, 240))
         end
         object.Size = UDim2.new(0, targetSizeX, 0, targetSizeY)
 
@@ -723,9 +721,15 @@ function ZeroImpact:Window(GuiConfig)
         Main.BackgroundTransparency = 1
         Main.ImageTransparency = GuiConfig.ThemeTransparency or 0.15
     else
-        Main.BackgroundColor3 = Color3.fromRGB(20, 32, 48) -- Latar Warna Window
-        Main.BackgroundTransparency = 0.1
+        Main.BackgroundColor3 = Color3.fromRGB(15, 22, 33) -- Latar Warna Window
+        Main.BackgroundTransparency = 0.06
     end
+
+    local MainStroke = Instance.new("UIStroke")
+    MainStroke.Color = Color3.fromRGB(38, 54, 76)
+    MainStroke.Thickness = 1
+    MainStroke.Transparency = 0.15
+    MainStroke.Parent = Main
 
     Main.AnchorPoint = Vector2.new(0.5, 0.5)
     Main.BorderColor3 = Color3.fromRGB(0, 0, 0)
@@ -736,7 +740,7 @@ function ZeroImpact:Window(GuiConfig)
     Main.Parent = DropShadow
 
     UICorner3.Parent = Main
-    UICorner3.CornerRadius = UDim.new(0.02, 0)
+    UICorner3.CornerRadius = UDim.new(0, 10)
 
     Top.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
     Top.BackgroundTransparency = 0.9990000128746033
@@ -881,9 +885,9 @@ function ZeroImpact:Window(GuiConfig)
     SearchFrame.Name = "SearchFrame"
     SearchFrame.Parent = LayersTab
     SearchFrame.Position = UDim2.new(0, 0, 0, 0)
-    SearchFrame.Size = UDim2.new(1, 0, 0, 26)
-    SearchFrame.BackgroundColor3 = Color3.fromRGB(15, 22, 33)
-    SearchFrame.BackgroundTransparency = 0.5
+    SearchFrame.Size = UDim2.new(1, 0, 0, 28)
+    SearchFrame.BackgroundColor3 = Color3.fromRGB(19, 28, 42)
+    SearchFrame.BackgroundTransparency = 0.15
     SearchFrame.BorderSizePixel = 0
 
     local SearchCorner = Instance.new("UICorner")
@@ -891,8 +895,8 @@ function ZeroImpact:Window(GuiConfig)
     SearchCorner.Parent = SearchFrame
 
     local SearchStroke = Instance.new("UIStroke")
-    SearchStroke.Color = Color3.fromRGB(255, 255, 255)
-    SearchStroke.Transparency = 0.85
+    SearchStroke.Color = Color3.fromRGB(45, 64, 88)
+    SearchStroke.Transparency = 0.2
     SearchStroke.Thickness = 1
     SearchStroke.Parent = SearchFrame
 
@@ -996,8 +1000,8 @@ function ZeroImpact:Window(GuiConfig)
     UICorner2.Parent = LayersTab
 
     DecideFrame.AnchorPoint = Vector2.new(0.5, 0)
-    DecideFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    DecideFrame.BackgroundTransparency = 0.85
+    DecideFrame.BackgroundColor3 = Color3.fromRGB(38, 54, 76)
+    DecideFrame.BackgroundTransparency = 0.15
     DecideFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
     DecideFrame.BorderSizePixel = 0
     DecideFrame.Position = UDim2.new(0.5, 0, 0, 38)
@@ -1005,12 +1009,21 @@ function ZeroImpact:Window(GuiConfig)
     DecideFrame.Name = "DecideFrame"
     DecideFrame.Parent = Main
 
+    local SidebarDivider = Instance.new("Frame")
+    SidebarDivider.Name = "SidebarDivider"
+    SidebarDivider.BackgroundColor3 = Color3.fromRGB(38, 54, 76)
+    SidebarDivider.BackgroundTransparency = 0.15
+    SidebarDivider.BorderSizePixel = 0
+    SidebarDivider.Position = UDim2.new(0, GuiConfig["Tab Width"] + 18, 0, 38)
+    SidebarDivider.Size = UDim2.new(0, 1, 1, -38)
+    SidebarDivider.Parent = Main
+
     Layers.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
     Layers.BackgroundTransparency = 0.9990000128746033
     Layers.BorderColor3 = Color3.fromRGB(0, 0, 0)
     Layers.BorderSizePixel = 0
-    Layers.Position = UDim2.new(0, GuiConfig["Tab Width"] + 18, 0, 50)
-    Layers.Size = UDim2.new(1, -(GuiConfig["Tab Width"] + 9 + 18), 1, -59)
+    Layers.Position = UDim2.new(0, GuiConfig["Tab Width"] + 28, 0, 48)
+    Layers.Size = UDim2.new(1, -(GuiConfig["Tab Width"] + 38), 1, -58)
     Layers.Name = "Layers"
     Layers.Parent = Main
 
@@ -1087,8 +1100,8 @@ function ZeroImpact:Window(GuiConfig)
     ScrollTab.BackgroundTransparency = 0.9990000128746033
     ScrollTab.BorderColor3 = Color3.fromRGB(0, 0, 0)
     ScrollTab.BorderSizePixel = 0
-    ScrollTab.Size = UDim2.new(1, 0, 1, -32)
-    ScrollTab.Position = UDim2.new(0, 0, 0, 32)
+    ScrollTab.Size = UDim2.new(1, 0, 1, -36)
+    ScrollTab.Position = UDim2.new(0, 0, 0, 36)
     ScrollTab.Name = "ScrollTab"
     ScrollTab.Parent = LayersTab
 
@@ -1466,8 +1479,45 @@ function ZeroImpact:Window(GuiConfig)
     local Tabs = {}
     local CountTab = 0
     local CountDropdown = 0
+    local function countVisibleSections(col)
+        local n = 0
+        for _, child in ipairs(col:GetChildren()) do
+            if child.Name == "Section" and child.Visible then
+                n = n + 1
+            end
+        end
+        return n
+    end
+
+    local function calcColHeight(col)
+        local lay = col:FindFirstChildOfClass("UIListLayout")
+        if lay and lay.AbsoluteContentSize.Y > 0 then
+            return math.max(lay.AbsoluteContentSize.Y + 16, 40)
+        end
+        local h = 16
+        for _, child in ipairs(col:GetChildren()) do
+            if not child:IsA("UIListLayout") and not child:IsA("UICorner") and not child:IsA("UIStroke") and not child:IsA("UIPadding") and child.Visible then
+                h = h + child.Size.Y.Offset + 6
+            end
+        end
+        return math.max(h, 40)
+    end
+
     local function UpdateScrollFrameSize(scrollFrame)
         if not scrollFrame or not scrollFrame:IsA("ScrollingFrame") then return end
+        local leftCol = scrollFrame:FindFirstChild("LeftCol")
+        local rightCol = scrollFrame:FindFirstChild("RightCol")
+        if leftCol and rightCol then
+            local rightCount = countVisibleSections(rightCol)
+            local lh = calcColHeight(leftCol)
+            leftCol.Visible = (countVisibleSections(leftCol) > 0)
+            rightCol.Visible = (rightCount > 0)
+            local rh = rightCol.Visible and calcColHeight(rightCol) or 0
+            leftCol.Size = UDim2.new(0.5, -5, 0, lh)
+            rightCol.Size = UDim2.new(0.5, -5, 0, rh)
+            scrollFrame.CanvasSize = UDim2.new(0, 0, 0, math.max(lh, rh) + 8)
+            return
+        end
         local OffsetY = 0
         for _, child in scrollFrame:GetChildren() do
             if not child:IsA("UIListLayout") and not child:IsA("UICorner") and child.Visible then
@@ -1484,7 +1534,6 @@ function ZeroImpact:Window(GuiConfig)
         TabConfig.Icon = TabConfig.Icon or ""
 
         local ScrolLayers = Instance.new("ScrollingFrame");
-        local UIListLayout1 = Instance.new("UIListLayout");
 
         local function UpdateScrollSize()
             UpdateScrollFrameSize(ScrolLayers)
@@ -1502,9 +1551,35 @@ function ZeroImpact:Window(GuiConfig)
         ScrolLayers.Name = "ScrolLayers"
         ScrolLayers.Parent = LayersFolder
 
-        UIListLayout1.Padding = UDim.new(0, 3)
-        UIListLayout1.SortOrder = Enum.SortOrder.LayoutOrder
-        UIListLayout1.Parent = ScrolLayers
+        local function makeColumn(name, pos)
+            local col = Instance.new("Frame")
+            col.Name = name
+            col.Position = pos
+            col.Size = UDim2.new(0.5, -5, 0, 40)
+            col.BackgroundColor3 = Color3.fromRGB(17, 25, 38)
+            col.BackgroundTransparency = 0.25
+            col.BorderSizePixel = 0
+            col.Parent = ScrolLayers
+            local c = Instance.new("UICorner", col)
+            c.CornerRadius = UDim.new(0, 8)
+            local st = Instance.new("UIStroke", col)
+            st.Color = Color3.fromRGB(38, 54, 76)
+            st.Thickness = 1
+            st.Transparency = 0.2
+            local pad = Instance.new("UIPadding", col)
+            pad.PaddingTop = UDim.new(0, 8)
+            pad.PaddingBottom = UDim.new(0, 8)
+            pad.PaddingLeft = UDim.new(0, 8)
+            pad.PaddingRight = UDim.new(0, 8)
+            local lay = Instance.new("UIListLayout", col)
+            lay.Padding = UDim.new(0, 6)
+            lay.SortOrder = Enum.SortOrder.LayoutOrder
+            table.insert(connectionsRegistry, lay:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(UpdateScrollSize))
+            return col
+        end
+
+        local LeftCol = makeColumn("LeftCol", UDim2.new(0, 0, 0, 0))
+        local RightCol = makeColumn("RightCol", UDim2.new(0.5, 5, 0, 0))
 
         local Tab = Instance.new("Frame");
         local UICorner3 = Instance.new("UICorner");
@@ -1522,9 +1597,9 @@ function ZeroImpact:Window(GuiConfig)
         }
         table.insert(SearchableItems, myTabData)
 
-        Tab.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        Tab.BackgroundColor3 = Color3.fromRGB(30, 44, 62)
         if CountTab == 1 then
-            Tab.BackgroundTransparency = 0.9200000166893005
+            Tab.BackgroundTransparency = 0.2
             if SearchableItems[1] then
                 SearchableItems[1].TabFrame.BackgroundTransparency = 0.999
             end
@@ -1538,7 +1613,7 @@ function ZeroImpact:Window(GuiConfig)
         Tab.Name = "Tab"
         Tab.Parent = ScrollTab
 
-        UICorner3.CornerRadius = UDim.new(0, 4)
+        UICorner3.CornerRadius = UDim.new(0, 6)
         UICorner3.Parent = Tab
 
         TabButton.Font = Enum.Font.GothamBold
@@ -1594,15 +1669,17 @@ function ZeroImpact:Window(GuiConfig)
             ChooseFrame.BackgroundColor3 = GuiConfig.Color
             ChooseFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
             ChooseFrame.BorderSizePixel = 0
-            ChooseFrame.Position = UDim2.new(0, 2, 0, 9)
-            ChooseFrame.Size = UDim2.new(0, 1, 0, 12)
+            ChooseFrame.Position = UDim2.new(0, 2, 0, 7)
+            ChooseFrame.Size = UDim2.new(0, 3, 0, 16)
             ChooseFrame.Name = "ChooseFrame"
             ChooseFrame.Parent = Tab
 
             UIStroke2.Color = GuiConfig.Color
-            UIStroke2.Thickness = 1.600000023841858
+            UIStroke2.Thickness = 0
+            UIStroke2.Transparency = 1
             UIStroke2.Parent = ChooseFrame
 
+            UICorner4.CornerRadius = UDim.new(1, 0)
             UICorner4.Parent = ChooseFrame
         elseif CountTab == 1 then
             LayersPageLayout:JumpToIndex(1)
@@ -1612,7 +1689,7 @@ function ZeroImpact:Window(GuiConfig)
                 local firstTabFrame = SearchableItems[1].TabFrame
                 local ChooseFrame = firstTabFrame:FindFirstChild("ChooseFrame")
                 if ChooseFrame then
-                    ChooseFrame.Position = UDim2.new(0, 2, 0, 9 + (33 * CountTab))
+                    ChooseFrame.Position = UDim2.new(0, 2, 0, 7 + (33 * CountTab))
                 end
             end
         end
@@ -1622,10 +1699,12 @@ function ZeroImpact:Window(GuiConfig)
             local targetTabName = TabConfig.Name:gsub("^%s*|%s*", "")
 
             if targetTabName == "Favorited" then
+                local favIdx = 0
                 local hasFavorites = false
                 for _, sData in ipairs(AllSectionsList) do
                     if sData.IsFavorited then
-                        sData.SectionFrame.Parent = ScrolLayers
+                        sData.SectionFrame.Parent = (favIdx % 2 == 0) and LeftCol or RightCol
+                        favIdx = favIdx + 1
                         sData.UpdateSize(true)
                         hasFavorites = true
                     end
@@ -1663,34 +1742,34 @@ function ZeroImpact:Window(GuiConfig)
                     if TabFrame.Name == "Tab" then
                         TweenService:Create(
                             TabFrame,
-                            TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.InOut),
+                            TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut),
                             { BackgroundTransparency = 0.9990000128746033 }
                         ):Play()
                     end
                 end
                 TweenService:Create(
                     Tab,
-                    TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.InOut),
-                    { BackgroundTransparency = 0.9200000166893005 }
+                    TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut),
+                    { BackgroundTransparency = 0.2 }
                 ):Play()
                 TweenService:Create(
                     FrameChoose,
-                    TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut),
-                    { Position = UDim2.new(0, 2, 0, 9 + (33 * Tab.LayoutOrder)) }
+                    TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut),
+                    { Position = UDim2.new(0, 2, 0, 7 + (33 * Tab.LayoutOrder)) }
                 ):Play()
                 LayersPageLayout:JumpToIndex(Tab.LayoutOrder)
                 task.wait(0.05)
                 NameTab.Text = TabConfig.Name
                 TweenService:Create(
                     FrameChoose,
-                    TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut),
-                    { Size = UDim2.new(0, 1, 0, 20) }
+                    TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut),
+                    { Size = UDim2.new(0, 3, 0, 20) }
                 ):Play()
                 task.wait(0.2)
                 TweenService:Create(
                     FrameChoose,
-                    TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut),
-                    { Size = UDim2.new(0, 1, 0, 12) }
+                    TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut),
+                    { Size = UDim2.new(0, 3, 0, 16) }
                 ):Play()
             end
         end)
@@ -1702,17 +1781,28 @@ function ZeroImpact:Window(GuiConfig)
             local Section = Instance.new("Frame");
             local UICorner1 = Instance.new("UICorner");
             local UIGradient = Instance.new("UIGradient");
+            local targetCol = (CountSection % 2 == 0) and LeftCol or RightCol
+            CountSection = CountSection + 1
 
-            Section.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-            Section.BackgroundTransparency = 0.9990000128746033
+            Section.BackgroundColor3 = Color3.fromRGB(21, 31, 46)
+            Section.BackgroundTransparency = 0.1
             Section.BorderColor3 = Color3.fromRGB(0, 0, 0)
             Section.BorderSizePixel = 0
             Section.LayoutOrder = CountSection
             Section.ClipsDescendants = true
-            Section.LayoutOrder = 1
-            Section.Size = UDim2.new(1, 0, 0, 30)
+            Section.Size = UDim2.new(1, 0, 0, 36)
             Section.Name = "Section"
-            Section.Parent = ScrolLayers
+            Section.Parent = targetCol
+
+            local SecCorner = Instance.new("UICorner")
+            SecCorner.CornerRadius = UDim.new(0, 6)
+            SecCorner.Parent = Section
+
+            local SecStroke = Instance.new("UIStroke")
+            SecStroke.Color = Color3.fromRGB(46, 66, 92)
+            SecStroke.Thickness = 1
+            SecStroke.Transparency = 0.25
+            SecStroke.Parent = Section
 
             local SectionReal = Instance.new("Frame");
             local UICorner = Instance.new("UICorner");
@@ -1729,7 +1819,7 @@ function ZeroImpact:Window(GuiConfig)
             SectionReal.BorderSizePixel = 0
             SectionReal.LayoutOrder = 1
             SectionReal.Position = UDim2.new(0.5, 0, 0, 0)
-            SectionReal.Size = UDim2.new(1, 1, 0, 30)
+            SectionReal.Size = UDim2.new(1, 0, 0, 36)
             SectionReal.Name = "SectionReal"
             SectionReal.Parent = Section
 
@@ -1773,16 +1863,18 @@ function ZeroImpact:Window(GuiConfig)
             SectionTitle.Font = Enum.Font.GothamBold
             SectionTitle.Text = Title
             SectionTitle.TextColor3 = Color3.fromRGB(230.77499270439148, 230.77499270439148, 230.77499270439148)
-            SectionTitle.TextSize = 13
+            SectionTitle.TextSize = 12
             SectionTitle.TextXAlignment = Enum.TextXAlignment.Left
-            SectionTitle.TextYAlignment = Enum.TextYAlignment.Top
+            SectionTitle.TextYAlignment = Enum.TextYAlignment.Center
+            SectionTitle.TextWrapped = true
+            SectionTitle.TextTruncate = Enum.TextTruncate.AtEnd
             SectionTitle.AnchorPoint = Vector2.new(0, 0.5)
             SectionTitle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
             SectionTitle.BackgroundTransparency = 0.9990000128746033
             SectionTitle.BorderColor3 = Color3.fromRGB(0, 0, 0)
             SectionTitle.BorderSizePixel = 0
-            SectionTitle.Position = UDim2.new(0, 30, 0.5, 0)
-            SectionTitle.Size = UDim2.new(1, -70, 0, 13)
+            SectionTitle.Position = UDim2.new(0, 32, 0.5, 0)
+            SectionTitle.Size = UDim2.new(1, -58, 0, 28)
             SectionTitle.Name = "SectionTitle"
             SectionTitle.Parent = SectionReal
 
@@ -1822,8 +1914,8 @@ function ZeroImpact:Window(GuiConfig)
             SectionAdd.BorderSizePixel = 0
             SectionAdd.ClipsDescendants = true
             SectionAdd.LayoutOrder = 1
-            SectionAdd.Position = UDim2.new(0.5, 0, 0, 32)
-            SectionAdd.Size = UDim2.new(1, 0, 0, 100)
+            SectionAdd.Position = UDim2.new(0.5, 0, 0, 38)
+            SectionAdd.Size = UDim2.new(1, -8, 0, 0)
             SectionAdd.Name = "SectionAdd"
             SectionAdd.Parent = Section
 
@@ -1842,64 +1934,70 @@ function ZeroImpact:Window(GuiConfig)
 
             local mySectionData
 
-            -- [OPTIMIZATION: Throttled/Debounced Layout Recalculation for Sections]
+            -- [OPTIMIZATION: Spam-safe tweening + exact UIListLayout height]
             local sizeUpdatePending = false
-            local function runUpdateSizeSection(instant)
-                if OpenSection or (mySectionData and mySectionData.ForceOpen) then
-                    local SectionSizeYWitdh = 38
+            local activeSecTween, activeAddTween, activeRotTween = nil, nil, nil
+            local function cancelSectionTweens()
+                if activeSecTween then pcall(function() activeSecTween:Cancel() end); activeSecTween = nil end
+                if activeAddTween then pcall(function() activeAddTween:Cancel() end); activeAddTween = nil end
+                if activeRotTween then pcall(function() activeRotTween:Cancel() end); activeRotTween = nil end
+            end
+            local function getContentHeight()
+                local h = UIListLayout2.AbsoluteContentSize.Y
+                if h <= 0 then
                     for _, v in ipairs(SectionAdd:GetChildren()) do
                         if not v:IsA("UIListLayout") and not v:IsA("UICorner") and v.Visible then
-                            SectionSizeYWitdh = SectionSizeYWitdh + v.Size.Y.Offset + 3
+                            h = h + v.Size.Y.Offset + 3
                         end
                     end
+                end
+                return math.max(h, 0)
+            end
+            local function getParentScroll()
+                return (Section.Parent and Section.Parent.Parent and Section.Parent.Parent:IsA("ScrollingFrame")) and Section.Parent.Parent or ScrolLayers
+            end
+            Section:GetPropertyChangedSignal("Size"):Connect(function()
+                UpdateScrollFrameSize(getParentScroll())
+            end)
+
+            local function runUpdateSizeSection(instant)
+                local parentScroll = getParentScroll()
+                cancelSectionTweens()
+                if OpenSection or (mySectionData and mySectionData.ForceOpen) then
+                    local contentH = getContentHeight()
+                    local targetTotal = 44 + contentH
                     if instant == true then
-                        if FeatureFrame and FeatureFrame.Parent then
-                            FeatureFrame.Rotation = 90
-                        end
-                        Section.Size = UDim2.new(1, 1, 0, SectionSizeYWitdh)
-                        SectionAdd.Size = UDim2.new(1, 0, 0, SectionSizeYWitdh - 38)
-                        UpdateScrollSize()
-                        if Section.Parent ~= ScrolLayers then
-                            UpdateScrollFrameSize(Section.Parent)
-                        end
+                        if FeatureFrame and FeatureFrame.Parent then FeatureFrame.Rotation = 90 end
+                        Section.Size = UDim2.new(1, 0, 0, targetTotal)
+                        SectionAdd.Size = UDim2.new(1, -8, 0, contentH)
+                        UpdateScrollFrameSize(parentScroll)
                     else
+                        local ti = TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
                         if FeatureFrame and FeatureFrame.Parent then
-                            TweenService:Create(FeatureFrame, TweenInfo.new(0.5), { Rotation = 90 }):Play()
+                            activeRotTween = TweenService:Create(FeatureFrame, ti, { Rotation = 90 })
+                            activeRotTween:Play()
                         end
-                        TweenService:Create(Section, TweenInfo.new(0.5), { Size = UDim2.new(1, 1, 0, SectionSizeYWitdh) })
-                            :Play()
-                        TweenService:Create(SectionAdd, TweenInfo.new(0.5),
-                            { Size = UDim2.new(1, 0, 0, SectionSizeYWitdh - 38) }):Play()
-                        task.spawn(function()
-                            task.wait(0.5)
-                            UpdateScrollSize()
-                            if Section.Parent ~= ScrolLayers then
-                                UpdateScrollFrameSize(Section.Parent)
-                            end
-                        end)
+                        activeSecTween = TweenService:Create(Section, ti, { Size = UDim2.new(1, 0, 0, targetTotal) })
+                        activeAddTween = TweenService:Create(SectionAdd, ti, { Size = UDim2.new(1, -8, 0, contentH) })
+                        activeSecTween:Play()
+                        activeAddTween:Play()
                     end
                 else
                     if instant == true then
-                        if FeatureFrame and FeatureFrame.Parent then
-                            FeatureFrame.Rotation = 0
-                        end
-                        Section.Size = UDim2.new(1, 1, 0, 30)
-                        UpdateScrollSize()
-                        if Section.Parent ~= ScrolLayers then
-                            UpdateScrollFrameSize(Section.Parent)
-                        end
+                        if FeatureFrame and FeatureFrame.Parent then FeatureFrame.Rotation = 0 end
+                        Section.Size = UDim2.new(1, 0, 0, 36)
+                        SectionAdd.Size = UDim2.new(1, -8, 0, 0)
+                        UpdateScrollFrameSize(parentScroll)
                     else
+                        local ti = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
                         if FeatureFrame and FeatureFrame.Parent then
-                            TweenService:Create(FeatureFrame, TweenInfo.new(0.5), { Rotation = 0 }):Play()
+                            activeRotTween = TweenService:Create(FeatureFrame, ti, { Rotation = 0 })
+                            activeRotTween:Play()
                         end
-                        TweenService:Create(Section, TweenInfo.new(0.5), { Size = UDim2.new(1, 1, 0, 30) }):Play()
-                        task.spawn(function()
-                            task.wait(0.5)
-                            UpdateScrollSize()
-                            if Section.Parent ~= ScrolLayers then
-                                UpdateScrollFrameSize(Section.Parent)
-                            end
-                        end)
+                        activeSecTween = TweenService:Create(Section, ti, { Size = UDim2.new(1, 0, 0, 36) })
+                        activeAddTween = TweenService:Create(SectionAdd, ti, { Size = UDim2.new(1, -8, 0, 0) })
+                        activeSecTween:Play()
+                        activeAddTween:Play()
                     end
                 end
             end
@@ -1925,7 +2023,7 @@ function ZeroImpact:Window(GuiConfig)
                 Items = {},
                 UpdateSize = UpdateSizeSection,
                 ForceOpen = false,
-                OriginalParent = ScrolLayers,
+                OriginalParent = targetCol,
                 IsFavorited = isFav,
                 TabName = TabConfig.Name:gsub("^%s*|%s*", ""),
                 UpdateOriginalScroll = UpdateScrollSize
@@ -1942,8 +2040,11 @@ function ZeroImpact:Window(GuiConfig)
                 
                 if CurrentTabName == "Favorited" then
                     if not isFav then
-                        Section.Parent = ScrolLayers
+                        Section.Parent = mySectionData.OriginalParent
                         UpdateSizeSection(true)
+                        if mySectionData.UpdateOriginalScroll then
+                            mySectionData.UpdateOriginalScroll()
+                        end
                         if FavoritedUpdateScroll then
                             FavoritedUpdateScroll()
                         end
@@ -1966,37 +2067,23 @@ function ZeroImpact:Window(GuiConfig)
             if AlwaysOpen ~= true then
                 SectionButton.Activated:Connect(function()
                     CircleClick(SectionButton, Mouse.X, Mouse.Y)
-                    if OpenSection then
-                        TweenService:Create(FeatureFrame, TweenInfo.new(0.5), { Rotation = 0 }):Play()
-                        TweenService:Create(Section, TweenInfo.new(0.5), { Size = UDim2.new(1, 1, 0, 30) }):Play()
-                        OpenSection = false
-                        task.wait(0.5)
-                        UpdateScrollSize()
-                    else
-                        OpenSection = true
-                        UpdateSizeSection()
-                    end
+                    OpenSection = not OpenSection
+                    UpdateSizeSection(false)
                 end)
             end
 
             if AlwaysOpen == true or AlwaysOpen == false then
                 OpenSection = true
-                local SectionSizeYWitdh = 38
-                for _, v in SectionAdd:GetChildren() do
-                    if not v:IsA("UIListLayout") and not v:IsA("UICorner") and v.Visible then
-                        SectionSizeYWitdh = SectionSizeYWitdh + v.Size.Y.Offset + 3
-                    end
-                end
-                if FeatureFrame and FeatureFrame.Parent then
-                    FeatureFrame.Rotation = 90
-                end
-                Section.Size = UDim2.new(1, 1, 0, SectionSizeYWitdh)
-                SectionAdd.Size = UDim2.new(1, 0, 0, SectionSizeYWitdh - 38)
-                UpdateScrollSize()
+                UpdateSizeSection(true)
             end
 
-            table.insert(connectionsRegistry, SectionAdd.ChildAdded:Connect(UpdateSizeSection))
-            table.insert(connectionsRegistry, SectionAdd.ChildRemoved:Connect(UpdateSizeSection))
+            table.insert(connectionsRegistry, SectionAdd.ChildAdded:Connect(function() UpdateSizeSection(false) end))
+            table.insert(connectionsRegistry, SectionAdd.ChildRemoved:Connect(function() UpdateSizeSection(false) end))
+            table.insert(connectionsRegistry, UIListLayout2:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+                if OpenSection or (mySectionData and mySectionData.ForceOpen) then
+                    UpdateSizeSection(true)
+                end
+            end))
 
             local layout = ScrolLayers:FindFirstChildOfClass("UIListLayout")
             if layout then
@@ -2056,9 +2143,10 @@ function ZeroImpact:Window(GuiConfig)
                 ParagraphTitle.TextSize = 13
                 ParagraphTitle.TextXAlignment = Enum.TextXAlignment.Left
                 ParagraphTitle.TextYAlignment = Enum.TextYAlignment.Top
+                ParagraphTitle.TextTruncate = Enum.TextTruncate.AtEnd
                 ParagraphTitle.BackgroundTransparency = 1
                 ParagraphTitle.Position = UDim2.new(0, iconOffset, 0, 10)
-                ParagraphTitle.Size = UDim2.new(1, -16, 0, 13)
+                ParagraphTitle.Size = UDim2.new(1, -iconOffset - 10, 0, 14)
                 ParagraphTitle.Name = "ParagraphTitle"
                 ParagraphTitle.Parent = Paragraph
 
@@ -2075,7 +2163,7 @@ function ZeroImpact:Window(GuiConfig)
                 ParagraphContent.RichText = true
                 ParagraphContent.Parent = Paragraph
 
-                ParagraphContent.Size = UDim2.new(1, -iconOffset - 16, 0, ParagraphContent.TextBounds.Y)
+                ParagraphContent.Size = UDim2.new(1, -iconOffset - 12, 0, math.max(ParagraphContent.TextBounds.Y, 12))
 
                 local ParagraphButton
                 if ParagraphConfig.ButtonText then
@@ -2089,6 +2177,7 @@ function ZeroImpact:Window(GuiConfig)
                     ParagraphButton.TextTransparency = 0.3
                     ParagraphButton.TextColor3 = Color3.fromRGB(255, 255, 255)
                     ParagraphButton.Text = ParagraphConfig.ButtonText
+                    ParagraphButton.TextTruncate = Enum.TextTruncate.AtEnd
                     ParagraphButton.Parent = Paragraph
 
                     local btnCorner = Instance.new("UICorner")
@@ -2101,16 +2190,26 @@ function ZeroImpact:Window(GuiConfig)
                 end
 
                 local function UpdateSize()
-                    local totalHeight = ParagraphContent.TextBounds.Y + 33
+                    local contentH = math.max(ParagraphContent.TextBounds.Y, 12)
+                    ParagraphContent.Size = UDim2.new(1, -iconOffset - 12, 0, contentH)
+                    local totalHeight = contentH + 34
                     if ParagraphButton then
-                        totalHeight = totalHeight + ParagraphButton.Size.Y.Offset + 5
+                        ParagraphButton.Position = UDim2.new(0, 10, 0, contentH + 30)
+                        totalHeight = totalHeight + ParagraphButton.Size.Y.Offset + 6
                     end
                     Paragraph.Size = UDim2.new(1, 0, 0, totalHeight)
+                    UpdateSizeSection()
                 end
 
                 UpdateSize()
 
                 ParagraphContent:GetPropertyChangedSignal("TextBounds"):Connect(UpdateSize)
+                ParagraphContent:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+                    local contentH = math.max(ParagraphContent.TextBounds.Y, 12)
+                    if math.abs(ParagraphContent.Size.Y.Offset - contentH) > 1 then
+                        UpdateSize()
+                    end
+                end)
 
                 function ParagraphFunc:SetContent(content)
                     content = content or "Content"
@@ -2308,49 +2407,48 @@ function ZeroImpact:Window(GuiConfig)
                 -- MAIN BUTTON
                 local MainButton = Instance.new("TextButton")
                 MainButton.Font = Enum.Font.GothamBold
-                MainButton.Text = "    " .. ButtonConfig.Title
+                MainButton.Text = ButtonConfig.Title
+                MainButton.TextTruncate = Enum.TextTruncate.AtEnd
                 MainButton.TextSize = 12
                 MainButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-                MainButton.TextTransparency = 0.3
-                MainButton.BackgroundColor3 = Color3.fromRGB(20, 28, 40)
-                MainButton.BackgroundTransparency = 0.2
+                MainButton.TextTransparency = 0.15
+                MainButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+                MainButton.BackgroundTransparency = 0.92
                 MainButton.AutoButtonColor = false
-                MainButton.TextXAlignment = Enum.TextXAlignment.Left
+                MainButton.TextXAlignment = ButtonConfig.SubTitle and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left
 
                 local ButtonIcon = Instance.new("ImageLabel")
                 ButtonIcon.Name = "Icon"
-                ButtonIcon.Parent = MainButton -- Masuk ke dalam MainButton
+                ButtonIcon.Parent = Button
+                ButtonIcon.Size = UDim2.new(0, 16, 0, 16)
+                ButtonIcon.Position = UDim2.new(1, -10, 0.5, 0)
+                ButtonIcon.AnchorPoint = Vector2.new(1, 0.5)
+                ButtonIcon.ZIndex = MainButton.ZIndex + 1
+                ButtonIcon.BackgroundTransparency = 1
+                ButtonIcon.Image = "rbxassetid://90520342625816"
+                ButtonIcon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+                ButtonIcon.ImageTransparency = 0.3
+                ButtonIcon.ScaleType = Enum.ScaleType.Fit
+                ButtonIcon.Visible = (ButtonConfig.SubTitle == nil)
 
-                -- Ukuran & Posisi (Sesuaikan angka di bawah dengan kebutuhanmu)
-                ButtonIcon.Size = UDim2.new(0, 20, 0, 20) -- Ganti 20, 20 dengan ukuranmu
-                ButtonIcon.Position = UDim2.new(0.92, 0, 0.5, 0) -- Ganti 5 dengan posisi X keinginanmu
-                ButtonIcon.AnchorPoint = Vector2.new(0, 0.5) -- Agar posisi Y (0.5) benar-benar di tengah vertikal
-
-                -- Properti Tampilan
-                ButtonIcon.BackgroundTransparency = 1 -- Agar background icon tidak kelihatan
-                ButtonIcon.Image = "rbxassetid://90520342625816" -- Ganti 0 dengan ID gambarmu
-                ButtonIcon.ImageColor3 = Color3.fromRGB(255, 255, 255) -- Warna icon
-                ButtonIcon.ImageTransparency = 0.3 -- Biar estetik (cocok dengan teksmu yang transparan 0.3)
-                ButtonIcon.ScaleType = Enum.ScaleType.Fit -- Agar gambar tidak gepeng
-                
-                local mainNormalSize = ButtonConfig.SubTitle and UDim2.new(0.5, -8, 1, -10) or UDim2.new(1, 0, 1, 0)
+                local mainNormalSize = ButtonConfig.SubTitle and UDim2.new(0.5, -4, 1, -8) or UDim2.new(1, 0, 1, 0)
                 local mainShrinkSize = UDim2.new(mainNormalSize.X.Scale, mainNormalSize.X.Offset - 4, mainNormalSize.Y.Scale, mainNormalSize.Y.Offset - 4)
-                
+
                 MainButton.Size = mainNormalSize
-                MainButton.Position = UDim2.new(0, 0, 0, 0)
-                -- Agar mengecilnya ke tengah, kita atur AnchorPoint (opsional tapi disarankan)
-                MainButton.AnchorPoint = Vector2.new(0.5, 0.5)
-                MainButton.Position = UDim2.new(0, 6 + (mainNormalSize.X.Offset/2) + (mainNormalSize.X.Scale * Button.AbsoluteSize.X / 2), 0.5, 0)
-                
-                -- Catatan: Jika AnchorPoint merusak layout-mu, gunakan Position awal saja tanpa AnchorPoint. 
-                -- Di kode ini saya menggunakan pendekatan sederhana tanpa mengubah AnchorPoint agar layout-mu tetap aman.
                 MainButton.AnchorPoint = Vector2.new(0, 0)
-                MainButton.Position = UDim2.new(0, 0, 0, 0)
+                MainButton.Position = ButtonConfig.SubTitle and UDim2.new(0, 0, 0, 4) or UDim2.new(0, 0, 0, 0)
                 MainButton.Parent = Button
 
                 local mainCorner = Instance.new("UICorner")
                 mainCorner.CornerRadius = UDim.new(0, 4)
                 mainCorner.Parent = MainButton
+
+                if not ButtonConfig.SubTitle then
+                    local btnPad = Instance.new("UIPadding")
+                    btnPad.PaddingLeft = UDim.new(0, 12)
+                    btnPad.PaddingRight = UDim.new(0, 32)
+                    btnPad.Parent = MainButton
+                end
 
                 -- Efek Animasi Main Button
                 MainButton.MouseButton1Down:Connect(function()
@@ -2370,18 +2468,19 @@ function ZeroImpact:Window(GuiConfig)
                     local SubButton = Instance.new("TextButton")
                     SubButton.Font = Enum.Font.GothamBold
                     SubButton.Text = ButtonConfig.SubTitle
+                    SubButton.TextTruncate = Enum.TextTruncate.AtEnd
                     SubButton.TextSize = 12
-                    SubButton.TextTransparency = 0.3
+                    SubButton.TextTransparency = 0.2
                     SubButton.TextColor3 = Color3.fromRGB(255, 255, 255)
                     SubButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-                    SubButton.BackgroundTransparency = 0.935
+                    SubButton.BackgroundTransparency = 0.92
                     SubButton.AutoButtonColor = false
-                    
-                    local subNormalSize = UDim2.new(0.5, -8, 1, -10)
+
+                    local subNormalSize = UDim2.new(0.5, -4, 1, -8)
                     local subShrinkSize = UDim2.new(subNormalSize.X.Scale, subNormalSize.X.Offset - 4, subNormalSize.Y.Scale, subNormalSize.Y.Offset - 4)
 
                     SubButton.Size = subNormalSize
-                    SubButton.Position = UDim2.new(0.5, 2, 0, 5)
+                    SubButton.Position = UDim2.new(0.5, 4, 0, 4)
                     SubButton.Parent = Button
 
                     local subCorner = Instance.new("UICorner")
@@ -2442,74 +2541,71 @@ function ZeroImpact:Window(GuiConfig)
                 UICorner20.CornerRadius = UDim.new(0, 4)
                 UICorner20.Parent = Toggle
 
+                local TextCol = Instance.new("Frame")
+                TextCol.Name = "TextCol"
+                TextCol.BackgroundTransparency = 1
+                TextCol.Position = UDim2.new(0, 10, 0, 8)
+                TextCol.Size = UDim2.new(1, -58, 0, 0)
+                TextCol.AutomaticSize = Enum.AutomaticSize.Y
+                TextCol.Parent = Toggle
+
+                local TextLayout = Instance.new("UIListLayout")
+                TextLayout.Padding = UDim.new(0, 2)
+                TextLayout.SortOrder = Enum.SortOrder.LayoutOrder
+                TextLayout.Parent = TextCol
+
                 ToggleTitle.Font = Enum.Font.GothamBold
                 ToggleTitle.Text = ToggleConfig.Title
-                ToggleTitle.TextSize = 13
+                ToggleTitle.TextSize = 12
                 ToggleTitle.TextColor3 = Color3.fromRGB(231, 231, 231)
                 ToggleTitle.TextXAlignment = Enum.TextXAlignment.Left
                 ToggleTitle.TextYAlignment = Enum.TextYAlignment.Top
+                ToggleTitle.TextWrapped = true
                 ToggleTitle.BackgroundTransparency = 1
-                ToggleTitle.Position = UDim2.new(0, 10, 0, 10)
-                ToggleTitle.Size = UDim2.new(1, -100, 0, 13)
+                ToggleTitle.Size = UDim2.new(1, 0, 0, 0)
+                ToggleTitle.AutomaticSize = Enum.AutomaticSize.Y
+                ToggleTitle.LayoutOrder = 1
                 ToggleTitle.Name = "ToggleTitle"
-                ToggleTitle.Parent = Toggle
+                ToggleTitle.Parent = TextCol
 
                 local ToggleTitle2 = Instance.new("TextLabel")
                 ToggleTitle2.Font = Enum.Font.GothamBold
                 ToggleTitle2.Text = ToggleConfig.Title2
-                ToggleTitle2.TextSize = 12
+                ToggleTitle2.TextSize = 11
                 ToggleTitle2.TextColor3 = Color3.fromRGB(231, 231, 231)
                 ToggleTitle2.TextXAlignment = Enum.TextXAlignment.Left
                 ToggleTitle2.TextYAlignment = Enum.TextYAlignment.Top
+                ToggleTitle2.TextWrapped = true
                 ToggleTitle2.BackgroundTransparency = 1
-                ToggleTitle2.Position = UDim2.new(0, 10, 0, 23)
-                ToggleTitle2.Size = UDim2.new(1, -100, 0, 12)
+                ToggleTitle2.Size = UDim2.new(1, 0, 0, 0)
+                ToggleTitle2.AutomaticSize = Enum.AutomaticSize.Y
+                ToggleTitle2.LayoutOrder = 2
+                ToggleTitle2.Visible = (ToggleConfig.Title2 ~= "")
                 ToggleTitle2.Name = "ToggleTitle2"
-                ToggleTitle2.Parent = Toggle
+                ToggleTitle2.Parent = TextCol
 
-                ToggleContent.Font = Enum.Font.GothamBold
+                ToggleContent.Font = Enum.Font.Gotham
                 ToggleContent.Text = ToggleConfig.Content
                 ToggleContent.TextColor3 = Color3.fromRGB(255, 255, 255)
-                ToggleContent.TextSize = 12
-                ToggleContent.TextTransparency = 0.6
+                ToggleContent.TextSize = 11
+                ToggleContent.TextTransparency = 0.45
                 ToggleContent.TextXAlignment = Enum.TextXAlignment.Left
-                ToggleContent.TextYAlignment = Enum.TextYAlignment.Bottom
-                ToggleContent.BackgroundTransparency = 1
-                ToggleContent.Size = UDim2.new(1, -100, 0, 12)
-                ToggleContent.Name = "ToggleContent"
-                ToggleContent.Parent = Toggle
-
-                if ToggleConfig.Title2 ~= "" then
-                    Toggle.Size = UDim2.new(1, 0, 0, 57)
-                    ToggleContent.Position = UDim2.new(0, 10, 0, 36)
-                    ToggleTitle2.Visible = true
-                else
-                    Toggle.Size = UDim2.new(1, 0, 0, 46)
-                    ToggleContent.Position = UDim2.new(0, 10, 0, 23)
-                    ToggleTitle2.Visible = false
-                end
-
-                ToggleContent.Size = UDim2.new(1, -100, 0,
-                    12 + (12 * (ToggleContent.TextBounds.X // ToggleContent.AbsoluteSize.X)))
+                ToggleContent.TextYAlignment = Enum.TextYAlignment.Top
                 ToggleContent.TextWrapped = true
-                if ToggleConfig.Title2 ~= "" then
-                    Toggle.Size = UDim2.new(1, 0, 0, ToggleContent.AbsoluteSize.Y + 47)
-                else
-                    Toggle.Size = UDim2.new(1, 0, 0, ToggleContent.AbsoluteSize.Y + 33)
-                end
+                ToggleContent.BackgroundTransparency = 1
+                ToggleContent.Size = UDim2.new(1, 0, 0, 0)
+                ToggleContent.AutomaticSize = Enum.AutomaticSize.Y
+                ToggleContent.LayoutOrder = 3
+                ToggleContent.Visible = (ToggleConfig.Content ~= "")
+                ToggleContent.Name = "ToggleContent"
+                ToggleContent.Parent = TextCol
 
-                ToggleContent:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-                    ToggleContent.TextWrapped = false
-                    ToggleContent.Size = UDim2.new(1, -100, 0,
-                        12 + (12 * (ToggleContent.TextBounds.X // ToggleContent.AbsoluteSize.X)))
-                    if ToggleConfig.Title2 ~= "" then
-                        Toggle.Size = UDim2.new(1, 0, 0, ToggleContent.AbsoluteSize.Y + 47)
-                    else
-                        Toggle.Size = UDim2.new(1, 0, 0, ToggleContent.AbsoluteSize.Y + 33)
-                    end
-                    ToggleContent.TextWrapped = true
-                    UpdateSizeSection()
-                end)
+                local function updateToggleSize()
+                    local h = math.max(TextLayout.AbsoluteContentSize.Y + 16, 36)
+                    Toggle.Size = UDim2.new(1, 0, 0, h)
+                end
+                updateToggleSize()
+                TextLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(updateToggleSize)
 
                 ToggleButton.Font = Enum.Font.SourceSans
                 ToggleButton.Text = ""
@@ -2636,55 +2732,56 @@ function ZeroImpact:Window(GuiConfig)
                 SliderTitle.Font = Enum.Font.GothamBold
                 SliderTitle.Text = SliderConfig.Title
                 SliderTitle.TextColor3 = Color3.fromRGB(230.77499270439148, 230.77499270439148, 230.77499270439148)
-                SliderTitle.TextSize = 13
+                SliderTitle.TextSize = 12
                 SliderTitle.TextXAlignment = Enum.TextXAlignment.Left
                 SliderTitle.TextYAlignment = Enum.TextYAlignment.Top
+                SliderTitle.TextTruncate = Enum.TextTruncate.AtEnd
                 SliderTitle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
                 SliderTitle.BackgroundTransparency = 0.9990000128746033
                 SliderTitle.BorderColor3 = Color3.fromRGB(0, 0, 0)
                 SliderTitle.BorderSizePixel = 0
-                SliderTitle.Position = UDim2.new(0, 10, 0, 10)
-                SliderTitle.Size = UDim2.new(1, -180, 0, 13)
+                SliderTitle.Position = UDim2.new(0, 10, 0, 8)
+                SliderTitle.Size = UDim2.new(1, -58, 0, 15)
                 SliderTitle.Name = "SliderTitle"
                 SliderTitle.Parent = Slider
 
-                SliderContent.Font = Enum.Font.GothamBold
+                SliderContent.Font = Enum.Font.Gotham
                 SliderContent.Text = SliderConfig.Content
                 SliderContent.TextColor3 = Color3.fromRGB(255, 255, 255)
-                SliderContent.TextSize = 12
-                SliderContent.TextTransparency = 0.6000000238418579
+                SliderContent.TextSize = 11
+                SliderContent.TextTransparency = 0.45
                 SliderContent.TextXAlignment = Enum.TextXAlignment.Left
-                SliderContent.TextYAlignment = Enum.TextYAlignment.Bottom
+                SliderContent.TextYAlignment = Enum.TextYAlignment.Top
+                SliderContent.TextWrapped = true
                 SliderContent.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
                 SliderContent.BackgroundTransparency = 0.9990000128746033
                 SliderContent.BorderColor3 = Color3.fromRGB(0, 0, 0)
                 SliderContent.BorderSizePixel = 0
-                SliderContent.Position = UDim2.new(0, 10, 0, 25)
-                SliderContent.Size = UDim2.new(1, -180, 0, 12)
+                SliderContent.Position = UDim2.new(0, 10, 0, 44)
+                SliderContent.Size = UDim2.new(1, -20, 0, 0)
+                SliderContent.Visible = (SliderConfig.Content ~= "")
                 SliderContent.Name = "SliderContent"
                 SliderContent.Parent = Slider
 
-                SliderContent.Size = UDim2.new(1, -180, 0,
-                    12 + (12 * (SliderContent.TextBounds.X // SliderContent.AbsoluteSize.X)))
-                SliderContent.TextWrapped = true
-                Slider.Size = UDim2.new(1, 0, 0, SliderContent.AbsoluteSize.Y + 33)
+                local function updateSliderLayout()
+                    if SliderConfig.Content ~= "" then
+                        local ch = math.max(SliderContent.TextBounds.Y, 12)
+                        SliderContent.Size = UDim2.new(1, -20, 0, ch)
+                        Slider.Size = UDim2.new(1, 0, 0, 50 + ch)
+                    else
+                        Slider.Size = UDim2.new(1, 0, 0, 46)
+                    end
+                end
+                updateSliderLayout()
+                SliderContent:GetPropertyChangedSignal("TextBounds"):Connect(updateSliderLayout)
 
-                SliderContent:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-                    SliderContent.TextWrapped = false
-                    SliderContent.Size = UDim2.new(1, -180, 0,
-                        12 + (12 * (SliderContent.TextBounds.X // SliderContent.AbsoluteSize.X)))
-                    Slider.Size = UDim2.new(1, 0, 0, SliderContent.AbsoluteSize.Y + 33)
-                    SliderContent.TextWrapped = true
-                    UpdateSizeSection()
-                end)
-
-                SliderInput.AnchorPoint = Vector2.new(0, 0.5)
+                SliderInput.AnchorPoint = Vector2.new(1, 0)
                 SliderInput.BackgroundColor3 = GuiConfig.Color
                 SliderInput.BorderColor3 = Color3.fromRGB(0, 0, 0)
                 SliderInput.BackgroundTransparency = 1
                 SliderInput.BorderSizePixel = 0
-                SliderInput.Position = UDim2.new(1, -155, 0.5, 0)
-                SliderInput.Size = UDim2.new(0, 28, 0, 20)
+                SliderInput.Position = UDim2.new(1, -10, 0, 6)
+                SliderInput.Size = UDim2.new(0, 38, 0, 18)
                 SliderInput.Name = "SliderInput"
                 SliderInput.Parent = Slider
 
@@ -2704,13 +2801,13 @@ function ZeroImpact:Window(GuiConfig)
                 TextBox.Size = UDim2.new(1, 0, 1, 0)
                 TextBox.Parent = SliderInput
 
-                SliderFrame.AnchorPoint = Vector2.new(1, 0.5)
+                SliderFrame.AnchorPoint = Vector2.new(0, 0.5)
                 SliderFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
                 SliderFrame.BackgroundTransparency = 0.800000011920929
                 SliderFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
                 SliderFrame.BorderSizePixel = 0
-                SliderFrame.Position = UDim2.new(1, -20, 0.5, 0)
-                SliderFrame.Size = UDim2.new(0, 100, 0, 3)
+                SliderFrame.Position = UDim2.new(0, 10, 0, 34)
+                SliderFrame.Size = UDim2.new(1, -20, 0, 4)
                 SliderFrame.Name = "SliderFrame"
                 SliderFrame.Parent = Slider
 
@@ -2868,59 +2965,63 @@ function ZeroImpact:Window(GuiConfig)
                 InputTitle.Font = Enum.Font.GothamBold
                 InputTitle.Text = InputConfig.Title or "TextBox"
                 InputTitle.TextColor3 = Color3.fromRGB(230.77499270439148, 230.77499270439148, 230.77499270439148)
-                InputTitle.TextSize = 13
+                InputTitle.TextSize = 12
                 InputTitle.TextXAlignment = Enum.TextXAlignment.Left
                 InputTitle.TextYAlignment = Enum.TextYAlignment.Top
+                InputTitle.TextTruncate = Enum.TextTruncate.AtEnd
                 InputTitle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
                 InputTitle.BackgroundTransparency = 0.9990000128746033
                 InputTitle.BorderColor3 = Color3.fromRGB(0, 0, 0)
                 InputTitle.BorderSizePixel = 0
-                InputTitle.Position = UDim2.new(0, 10, 0, 10)
-                InputTitle.Size = UDim2.new(1, -180, 0, 13)
+                InputTitle.Position = UDim2.new(0, 10, 0, 8)
+                InputTitle.Size = UDim2.new(1, -20, 0, 15)
                 InputTitle.Name = "InputTitle"
                 InputTitle.Parent = Input
 
-                InputContent.Font = Enum.Font.GothamBold
-                InputContent.Text = InputConfig.Content or "This is a TextBox"
+                local hasInputContent = InputConfig.Content and InputConfig.Content ~= ""
+                InputContent.Font = Enum.Font.Gotham
+                InputContent.Text = InputConfig.Content or ""
                 InputContent.TextColor3 = Color3.fromRGB(255, 255, 255)
-                InputContent.TextSize = 12
-                InputContent.TextTransparency = 0.6000000238418579
+                InputContent.TextSize = 11
+                InputContent.TextTransparency = 0.45
                 InputContent.TextWrapped = true
                 InputContent.TextXAlignment = Enum.TextXAlignment.Left
-                InputContent.TextYAlignment = Enum.TextYAlignment.Bottom
+                InputContent.TextYAlignment = Enum.TextYAlignment.Top
                 InputContent.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
                 InputContent.BackgroundTransparency = 0.9990000128746033
                 InputContent.BorderColor3 = Color3.fromRGB(0, 0, 0)
                 InputContent.BorderSizePixel = 0
-                InputContent.Position = UDim2.new(0, 10, 0, 25)
-                InputContent.Size = UDim2.new(1, -180, 0, 12)
+                InputContent.Position = UDim2.new(0, 10, 0, 24)
+                InputContent.Size = UDim2.new(1, -20, 0, 0)
+                InputContent.Visible = hasInputContent
                 InputContent.Name = "InputContent"
                 InputContent.Parent = Input
 
-                InputContent.Size = UDim2.new(1, -180, 0,
-                    12 + (12 * (InputContent.TextBounds.X // InputContent.AbsoluteSize.X)))
-                InputContent.TextWrapped = true
-                Input.Size = UDim2.new(1, 0, 0, InputContent.AbsoluteSize.Y + 33)
-
-                InputContent:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-                    InputContent.TextWrapped = false
-                    InputContent.Size = UDim2.new(1, -180, 0,
-                        12 + (12 * (InputContent.TextBounds.X // InputContent.AbsoluteSize.X)))
-                    Input.Size = UDim2.new(1, 0, 0, InputContent.AbsoluteSize.Y + 33)
-                    InputContent.TextWrapped = true
-                    UpdateSizeSection()
-                end)
-
-                InputFrame.AnchorPoint = Vector2.new(1, 0.5)
+                InputFrame.AnchorPoint = Vector2.new(0, 0)
                 InputFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-                InputFrame.BackgroundTransparency = 0.949999988079071
+                InputFrame.BackgroundTransparency = 0.92
                 InputFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
                 InputFrame.BorderSizePixel = 0
                 InputFrame.ClipsDescendants = true
-                InputFrame.Position = UDim2.new(1, -7, 0.5, 0)
-                InputFrame.Size = UDim2.new(0, 148, 0, 30)
+                InputFrame.Position = UDim2.new(0, 10, 0, 27)
+                InputFrame.Size = UDim2.new(1, -20, 0, 26)
                 InputFrame.Name = "InputFrame"
                 InputFrame.Parent = Input
+
+                local function updateInputLayout()
+                    if hasInputContent then
+                        local ch = math.max(InputContent.TextBounds.Y, 12)
+                        InputContent.Size = UDim2.new(1, -20, 0, ch)
+                        local yOff = 28 + ch
+                        InputFrame.Position = UDim2.new(0, 10, 0, yOff)
+                        Input.Size = UDim2.new(1, 0, 0, yOff + 33)
+                    else
+                        InputFrame.Position = UDim2.new(0, 10, 0, 27)
+                        Input.Size = UDim2.new(1, 0, 0, 60)
+                    end
+                end
+                updateInputLayout()
+                InputContent:GetPropertyChangedSignal("TextBounds"):Connect(updateInputLayout)
 
                 UICorner13.CornerRadius = UDim.new(0, 4)
                 UICorner13.Parent = InputFrame
@@ -2994,7 +3095,7 @@ function ZeroImpact:Window(GuiConfig)
                 Dropdown.BackgroundTransparency = 0.2
                 Dropdown.BorderSizePixel = 0
                 Dropdown.LayoutOrder = CountItem
-                Dropdown.Size = UDim2.new(1, 0, 0, 54)
+                Dropdown.Size = UDim2.new(1, 0, 0, 60)
                 Dropdown.Name = "Dropdown"
                 Dropdown.Parent = SectionAdd
 
@@ -3010,31 +3111,33 @@ function ZeroImpact:Window(GuiConfig)
                 DropdownTitle.Font = Enum.Font.GothamBold
                 DropdownTitle.Text = DropdownConfig.Title
                 DropdownTitle.TextColor3 = Color3.fromRGB(230, 230, 230)
-                DropdownTitle.TextSize = 13
+                DropdownTitle.TextSize = 12
                 DropdownTitle.TextXAlignment = Enum.TextXAlignment.Left
+                DropdownTitle.TextTruncate = Enum.TextTruncate.AtEnd
                 DropdownTitle.BackgroundTransparency = 1
-                DropdownTitle.Position = UDim2.new(0, 10, 0, 6)
-                DropdownTitle.Size = UDim2.new(1, -185, 0, 13)
+                DropdownTitle.Position = UDim2.new(0, 10, 0, 8)
+                DropdownTitle.Size = UDim2.new(1, -20, 0, 15)
                 DropdownTitle.Name = "DropdownTitle"
                 DropdownTitle.Parent = Dropdown
 
-                DropdownContent.Font = Enum.Font.GothamBold
+                DropdownContent.Font = Enum.Font.Gotham
                 DropdownContent.Text = DropdownConfig.Content
                 DropdownContent.TextColor3 = Color3.fromRGB(255, 255, 255)
-                DropdownContent.TextSize = 12
-                DropdownContent.TextTransparency = 0.6
+                DropdownContent.TextSize = 11
+                DropdownContent.TextTransparency = 0.45
                 DropdownContent.TextWrapped = true
                 DropdownContent.TextXAlignment = Enum.TextXAlignment.Left
                 DropdownContent.BackgroundTransparency = 1
-                DropdownContent.Position = UDim2.new(0, 10, 0, 21)
-                DropdownContent.Size = UDim2.new(1, -185, 0, 28)
+                DropdownContent.Visible = false
+                DropdownContent.Position = UDim2.new(0, 10, 0, 56)
+                DropdownContent.Size = UDim2.new(1, -20, 0, 14)
                 DropdownContent.Name = "DropdownContent"
                 DropdownContent.Parent = Dropdown
 
-                SelectOptionsFrame.AnchorPoint = Vector2.new(1, 0.5)
-                SelectOptionsFrame.BackgroundTransparency = 0.95
-                SelectOptionsFrame.Position = UDim2.new(1, -7, 0.5, 0)
-                SelectOptionsFrame.Size = UDim2.new(0, 148, 0, 30)
+                SelectOptionsFrame.AnchorPoint = Vector2.new(0, 0)
+                SelectOptionsFrame.BackgroundTransparency = 0.92
+                SelectOptionsFrame.Position = UDim2.new(0, 10, 0, 27)
+                SelectOptionsFrame.Size = UDim2.new(1, -20, 0, 26)
                 SelectOptionsFrame.Name = "SelectOptionsFrame"
                 SelectOptionsFrame.LayoutOrder = CountDropdown
                 SelectOptionsFrame.Parent = Dropdown
@@ -3658,7 +3761,6 @@ end
                 return TilesFunc
             end
 
-            CountSection = CountSection + 1
             return Items
         end
 
